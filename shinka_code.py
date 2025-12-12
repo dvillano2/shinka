@@ -228,7 +228,9 @@ def normal_directions(prime):
 
 
 def validate(S, prime):
-    lines, planes = build_geometry(prime)
+    lines, _ = build_geometry(prime)
+    normals = normal_directions(prime)
+    expanded = [expand_index(point, prime) for point in S]
 
     size = len(S)
     if size % prime != 0:
@@ -243,13 +245,21 @@ def validate(S, prime):
                 intersection += point in S
         if intersection > min(m, prime - m):
             return False
-    for plane in planes:
-        intersection = 0
-        for point in plane:
-            if point in S:
-                intersection += point in S
-        if intersection > prime:
+
+    for normal in normals:
+        bins = [0 for _ in range(prime)]
+        for ep in expanded:
+            dot = sum(np * p for np, p in zip(normal, ep))
+            dot = dot % prime
+            bins[dot] += 1
+        if max(bin) > prime:
             return False
+        unique_intersections = sorted(set(bins))
+        if (unique_intersections[0] == 0) and (
+            unique_intersections[1] == prime
+        ):
+            return False
+
     return True
 
 
